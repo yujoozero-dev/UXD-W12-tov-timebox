@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>유주영 타임박스</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --paper:#f2f1ee; --sheet:#ffffff; --sheet2:#f7f6f3; --blk:#f4f2ee; --blk-line:#dcd9d2; --ink:#141414; --muted:#8a8780; --line:#e6e4df; --line2:#efeeea;
+  --accent:#8c6a3f; --on-accent:#fff; --accent-soft:#f4efe7; --fixed:#5d6a52; --fixed-ink:#f4f5ef; --now:#c4553a;
+  --shadow:0 1px 2px rgba(20,20,20,.04),0 8px 24px rgba(20,20,20,.05);
+  --body:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0d0d0e; --sheet:#161618; --sheet2:#1d1d20; --blk:#2a2a2f; --blk-line:#3a3a40; --ink:#ecebe8; --muted:#8c8a85; --line:#2a2a2d; --line2:#202023;
+  --accent:#c8a676; --on-accent:#141414; --accent-soft:#251f17; --fixed:#6f7d62; --fixed-ink:#f3f4ee; --now:#e07a5f;
+  --shadow:none; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;letter-spacing:-.005em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 24px 28px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.ttl small{display:block;color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.14em}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.03em}
+.datebar{display:flex;align-items:center;gap:6px}
+.datebar .d{font-size:15px;font-weight:600;min-width:150px;text-align:center}
+.pill{border:1px solid var(--line);background:var(--sheet);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:500}
+.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+
+/* stats: 숫자마다 의미를 같이 적어 둠 */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}
+.stat .s{grid-column:1/-1}
+.stat .k{font-size:11.5px;color:var(--muted)}
+.stat .v{font-size:17px;text-align:right;font-weight:700;letter-spacing:-.02em}
+.stat .s{font-size:11px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:14px;align-items:start}
+.left{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 span{font-size:11px;font-weight:400;color:var(--muted);letter-spacing:0;text-transform:none}
+.hint{font-size:11.5px;color:var(--muted);margin:0}
+
+/* Top 3: 직접 끌어다 놓는 슬롯 */
+.prio{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.prio li{display:grid;grid-template-columns:26px 1fr auto auto;align-items:center;gap:8px;min-height:42px;padding:6px 8px;border-radius:10px;border:1.5px dashed var(--line);transition:background-color .12s,border-color .12s}
+.prio li.filled{border:1px solid var(--accent);background:var(--accent-soft);cursor:grab;touch-action:none}
+.prio li.over{border-color:var(--accent);background:var(--accent-soft)}
+.prio .n{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:12px;font-weight:700}
+.prio li:not(.filled) .n{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.prio .empty{color:var(--muted);font-size:12px}
+.t.done{text-decoration:line-through;color:var(--muted)}
+
+.box{width:18px;height:18px;border:1.5px solid var(--muted);border-radius:50%;display:inline-grid;place-items:center;flex:none;opacity:.8}
+.box.on{background:var(--ink);border-color:var(--ink);color:var(--sheet);opacity:1}
+.box.on::after{content:"";width:8px;height:4px;border:2px solid currentColor;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.x{color:var(--muted);width:22px;height:22px;border-radius:6px;font-size:15px;line-height:1}
+.x:hover{color:var(--now)}
+
+/* 새 할 일 입력 영역: 브론즈 면으로 확실히 구분 */
+form.add{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--accent);color:var(--on-accent)}
+form.add .lbl{font-size:12px;font-weight:700;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline}
+form.add .lbl span{font-weight:500;opacity:.75;font-size:11px}
+form.add .in{display:flex;gap:6px}
+form.add input{flex:1;min-width:0;border:2px solid transparent;background:var(--sheet);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px}
+form.add input::placeholder{color:var(--muted)}
+form.add input:focus{outline:none;border-color:var(--ink)}
+form.add .btn{background:var(--ink);color:var(--sheet);border-radius:10px;padding:0 16px}
+.btn{background:var(--ink);color:var(--sheet);border-radius:10px;padding:0 14px;font-size:13px;font-weight:600;min-height:36px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.dump{list-style:none;margin:0;padding:4px;display:flex;flex-direction:column;gap:2px;border-radius:10px;border:1.5px dashed transparent;min-height:40px}
+.dump.over{border-color:var(--accent);background:var(--accent-soft)}
+.dump li{display:grid;grid-template-columns:12px auto 1fr auto auto;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;cursor:grab;touch-action:none;user-select:none}
+.dump li:hover{background:var(--paper)}
+.dump li.isprio .t::before{content:attr(data-p);display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;margin-right:6px;vertical-align:1px}
+.grip{width:12px;height:16px;opacity:.35;background:radial-gradient(circle,currentColor 1.2px,transparent 1.5px) 0 0/6px 5px}
+.dump .t{min-width:0;overflow-wrap:anywhere}
+.dump .meta{white-space:nowrap;font-size:11px;color:var(--accent);font-weight:600;margin-left:6px}
+.star{font-size:14px;color:var(--muted);width:24px;height:24px;border-radius:6px}
+.star.on{color:var(--accent)}
+
+/* 고정 일정: 어디서 왔는지 보여 주고 직접 고칠 수 있게 */
+.src{font-size:11.5px;color:var(--muted);background:var(--sheet2);border-radius:8px;padding:8px 10px;line-height:1.5}
+.src b{color:var(--ink);font-weight:600}
+.fxl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.fxl li>button{width:100%;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:7px 8px;border-radius:8px}
+.fxl li>button:hover{background:var(--paper)}
+.fxl li.hl>button{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.fxl .sw{width:8px;height:26px;border-radius:3px;background:var(--fixed)}
+.fxl .tt{font-size:13px;font-weight:600}
+.fxl .tm{font-size:11px;color:var(--muted)}
+.fxl .ed{font-size:11px;color:var(--muted)}
+.fxform{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--sheet2)}
+.fxform input{border:1px solid var(--line);background:var(--sheet);border-radius:8px;padding:7px 9px;min-width:0;font-size:13px}
+.fxform .full{grid-column:1/-1}
+.fxform .row{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+.fxform .row .btn{min-height:30px;font-size:12px}
+.tog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer}
+
+/* Timeline */
+.time{padding:0;gap:0;overflow:hidden}
+.thead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.howto{display:flex;flex-wrap:wrap;gap:5px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.howto span{background:var(--sheet2);border-radius:6px;padding:2px 7px;font-size:11px}
+.howto b{color:var(--ink);font-weight:600}
+.scroller{overflow-y:auto;overflow-x:hidden;position:relative}
+.tl{display:grid;grid-template-columns:52px 1fr;position:relative}
+.gut{position:relative;border-right:1px solid var(--line)}
+.gut span{position:absolute;right:8px;transform:translateY(-50%);font-size:11px;font-weight:600;color:var(--muted)}
+.gut span:first-child{transform:none}
+.lanes{position:relative;cursor:crosshair;touch-action:none;user-select:none}
+.zoom .lanes{touch-action:pan-y}
+.hl-line{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line)}
+.hl-line.half{border-top:1px dashed var(--line2)}
+.fx{position:absolute;left:4px;right:4px;background:var(--fixed);color:var(--fixed-ink);border-radius:8px;padding:4px 10px;font-size:12px;overflow:hidden;cursor:pointer;opacity:.94;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.fx b{font-weight:600}
+.fx small{opacity:.65;font-size:10.5px}
+.fx .tag{margin-left:auto;font-size:10px;opacity:.6;border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.fx.hl{box-shadow:0 0 0 2px var(--accent)}
+.blk{position:absolute;border-radius:8px;background:var(--blk);border:1px solid var(--blk-line);box-shadow:inset 3px 0 0 var(--muted),var(--shadow);padding:3px 8px 3px 10px;display:flex;align-items:flex-start;gap:6px;font-size:12.5px;overflow:hidden;cursor:grab;touch-action:none;z-index:2}
+.blk.ev{background:color-mix(in srgb,var(--fixed) 16%,var(--blk));border:1px solid color-mix(in srgb,var(--fixed) 70%,transparent);box-shadow:inset 3px 0 0 var(--fixed)}
+.blk.ev .bt::after{content:'약속';font-size:10px;font-weight:600;margin-left:6px;padding:0 4px;border-radius:4px;border:1px solid currentColor;opacity:.55}
+.blk.cls{background:var(--fixed);color:var(--fixed-ink);border-color:var(--fixed);box-shadow:var(--shadow)}
+.blk.cls .bm{color:inherit;opacity:.7}
+.blk.cls .box{border-color:currentColor}
+.blk.cls .bt::after{content:'특강';font-size:10px;font-weight:600;margin-left:6px;padding:0 4px;border-radius:4px;border:1px solid currentColor;opacity:.6}
+.blk.p{background:var(--accent);color:var(--on-accent);border-color:var(--accent);box-shadow:var(--shadow);font-weight:600}
+.blk.p .bm{color:inherit;opacity:.75}
+.blk.p .box{border-color:currentColor}
+.blk.p .box.on{background:var(--on-accent);color:var(--accent)}
+.blk .badge{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--on-accent);color:var(--accent);font-size:10px;font-weight:800;margin-right:5px;vertical-align:1px}
+.blk.done .bt{text-decoration:line-through;opacity:.6}
+.blk.sel{outline:2px solid var(--ink);outline-offset:1px;z-index:3}
+.blk.warn{border:1.5px dashed var(--now)}
+.blk.ghosty{opacity:.55;pointer-events:none}
+.blk .bx{flex:1;min-width:0;display:flex;flex-direction:column}
+.blk.sm{padding-top:0;padding-bottom:0;align-items:center;font-size:11.5px;line-height:1.15}
+.blk.sm .bm{font-size:10px}
+.blk.sm .badge{width:13px;height:13px;font-size:9px;margin-right:4px}
+.blk.xs .box{display:none}
+.blk.xs{font-size:11px;line-height:1.05}
+.blk.xs .bm{display:none}
+.blk.xs{padding-left:8px}
+.blk.sm .bx{flex-direction:row;gap:6px;align-items:baseline}
+.blk.sm .box{margin-top:0}
+.blk .bt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk .bm{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.blk .wtag{font-size:10px;color:var(--now);font-weight:600}
+.blk.p .wtag{color:inherit}
+.blk .box{margin-top:1px;width:15px;height:15px}
+.rh{position:absolute;left:0;right:0;height:6px;cursor:ns-resize;z-index:4}
+.blk.sm .rh.t{display:none}
+.rh.t{top:-1px}.rh.b{bottom:-1px}
+.rh.b::after{content:"";position:absolute;left:50%;bottom:2px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:currentColor;opacity:0;transition:opacity .12s}
+.blk:hover .rh.b::after,.blk.sel .rh.b::after{opacity:.35}
+.pv{position:absolute;left:4px;right:4px;border-radius:8px;border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);z-index:5;pointer-events:none;font-size:11.5px;font-weight:600;color:var(--accent);padding:3px 10px}
+.nowl{position:absolute;left:-6px;right:0;height:0;border-top:2px solid var(--now);z-index:6;pointer-events:none}
+.nowl::before{content:"";position:absolute;left:0;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--now)}
+.nowl span{position:absolute;right:6px;top:-18px;font-size:10.5px;font-weight:700;color:var(--now)}
+.edit{position:absolute;left:4px;right:4px;z-index:7;background:var(--sheet);border:1.5px solid var(--accent);border-radius:8px;padding:4px 8px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+.edit input{border:0;background:transparent;font-size:13px;outline:none;padding:0}
+.edit small{font-size:10.5px;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 16px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+#ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:50;background:var(--ink);color:var(--sheet);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:none;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:60;background:var(--ink);color:var(--sheet);border-radius:12px;padding:10px 14px;font-size:13px;display:flex;gap:14px;align-items:center;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{color:var(--accent);font-weight:700;white-space:nowrap}
+@media (prefers-color-scheme:dark){#toast button{color:#8c6a3f}}
+body.dragging,body.dragging *{cursor:grabbing!important}
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{grid-template-columns:1fr}.stat .v{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="ttl">
+      <small>UXD 기말과제 · Tov</small>
+      <h1>유주영 타임박스</h1>
+    </div>
+    <div class="datebar">
+      <button class="pill" id="prev" aria-label="전날">‹</button>
+      <span class="d" id="date"></span>
+      <button class="pill" id="next" aria-label="다음날">›</button>
+      <button class="pill" id="today">오늘</button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="grid">
+    <div class="left">
+      <section class="card" aria-labelledby="h-prio">
+        <h2 id="h-prio">Top 3 <span>오늘 꼭 끝낼 것 · 끌어다 놓기</span></h2>
+        <ol class="prio" id="prio"></ol>
+      </section>
+
+      <section class="card" aria-labelledby="h-dump">
+        <h2 id="h-dump">Brain Dump <span id="dumpSub">떠오르는 할 일 전부</span></h2>
+        <form class="add" id="addForm">
+          <label class="lbl" for="addInput">＋ 새 할 일 추가 <span>적고 Enter</span></label>
+          <div class="in">
+            <input id="addInput" placeholder="예) 리서치 장표 정리" autocomplete="off">
+            <button class="btn" type="submit">추가</button>
+          </div>
+        </form>
+        <ul class="dump" id="dump"></ul>
+        <p class="hint">항목을 <b>오른쪽 시간표</b>나 <b>Top 3</b>로 끌어다 놓으세요. Top 3에서 다시 여기로 끌면 내려가요.</p>
+      </section>
+
+      <section class="card" aria-labelledby="h-fx" id="fxCard">
+        <h2 id="h-fx">고정 일정 <span id="fxDay"></span></h2>
+        <div class="src"><b>26-2 학기 시간표</b>에서 자동으로 불러온 수업·모임이에요. 매주 같은 요일에 반복되고, 여기서 고치면 이후 모든 주에 반영돼요.</div>
+        <ul class="fxl" id="fxl"></ul>
+        <div id="fxFormWrap"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <label class="tog"><input type="checkbox" id="showFx"> 시간표에 겹쳐 보기</label>
+          <button class="btn ghost" id="fxAdd" style="min-height:30px;font-size:12px">+ 고정 일정 추가</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card time" aria-labelledby="h-time">
+      <div class="thead">
+        <h2 id="h-time" style="margin:0">Time Blocks <span>07:00–01:00 · 15분 단위</span></h2>
+        <div style="display:flex;gap:6px">
+          <button class="pill" id="zFit">하루 한눈에</button>
+          <button class="pill" id="zBig">크게 보기</button>
+        </div>
+      </div>
+      <div class="howto" aria-label="조작법">
+        <span><b>끌어서</b> 배치·이동</span>
+        <span>빈 곳 <b>드래그</b> = 새 일정</span>
+        <span>블록 <b>아래 끝</b> 끌기 = 길이</span>
+        <span><b>Alt</b>+드래그 = 복제</span>
+        <span><b>Ctrl C / V</b> 복사·붙여넣기</span>
+        <span><b>더블클릭</b> 이름 바꾸기</span>
+        <span><b>Delete</b> 삭제 · <b>Ctrl Z</b> 되돌리기</span>
+      </div>
+      <div class="scroller" id="scroller">
+        <div class="tl" id="tl">
+          <div class="gut" id="gut"></div>
+          <div class="lanes" id="lanes"></div>
+        </div>
+      </div>
+      <div class="foot">
+        <div class="legend">
+          <span><i class="lg" style="background:var(--accent)"></i>Top 3 할 일</span>
+          <span><i class="lg" style="background:var(--sheet2);border:1px solid var(--muted)"></i>일반 할 일</span>
+          <span><i class="lg" style="background:var(--fixed)"></i>수업·특강</span>
+          <span><i class="lg" style="background:color-mix(in srgb,var(--fixed) 25%,transparent);border:1px solid var(--fixed)"></i>날짜 정해진 약속</span>
+          <span><i class="lg" style="border:1.5px dashed var(--now)"></i>고정 일정과 겹침</span>
+        </div>
+        <span>입력한 내용은 이 브라우저에 자동 저장돼요</span>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="ghost"></div>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo">되돌리기</button></div>
+
+<script>
+const LS = 'tov-timebox-v8';
+const START = 7*60, END = 25*60, SPAN = END-START, SNAP = 15;
+const WD = ['일','월','화','수','목','금','토'];
+
+/* 26-2 시간표 — 0=일 … 6=토, [시작, 끝, 수업, 장소] */
+const TIMETABLE = {
+  1:[["09:00","12:00","3D Modeling & Printing","NMH 205B"],["13:30","15:00","AI 이노베이션","EBEN 102"],["15:00","18:00","스마트 인터렉션 디자인","NMH 202"]],
+  2:[["10:30","12:30","디자인 리서치 & 기획 2","NMH 208"]],
+  3:[["19:00","21:00","FGBS","NMH 203A"]],
+  4:[["13:30","15:00","AI 이노베이션","EBEN 102"],["15:00","18:00","AI 융합 디자인 프로젝트","NMH 208"],["20:00","22:00","GYM 정기모임","NMH 205A"]],
+  5:[["10:30","12:30","UX Design","NMH 208"]],
+  6:[["10:30","16:00","디자인 진로 탐색","NMH 206B"]],
+  0:[["21:00","22:00","GYM 임원회의","Zoom"]]
+};
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const toMin = s => { const [h,m] = s.split(':').map(Number); return h*60+m; };
+const lab = m => `${pad(Math.floor(m/60)%24)}:${pad(m%60)}`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const snap = m => Math.round(m/SNAP)*SNAP;
+const snapDown = m => Math.floor(m/SNAP)*SNAP;
+function fmt(m){ const h=Math.floor(m/60), r=m%60; return h&&r?`${h}시간 ${r}분`:h?`${h}시간`:`${r}분`; }
+
+/* ---------- state ---------- */
+let state = null;
+try { state = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e) {}
+if (!state || state.v !== 2){
+  state = { v:2, days:{}, fixed:{}, showFixed:true, zoom:false };
+  for (const wd in TIMETABLE) state.fixed[wd] = TIMETABLE[wd].map(([s,e,t,r]) => ({id:uid(), s:toMin(s), e:toMin(e), t, r}));
+}
+let cur = new Date(); cur.setHours(12,0,0,0);
+let sel = null, editing = null, drag = null, clip = null, hoverMin = null, hlFixed = null, fxEdit = null;
+const undoStack = [];
+
+function day(k = keyOf(cur)){ if(!state.days[k]) state.days[k] = {tasks:[], blocks:[]}; return state.days[k]; }
+function fixedList(d = cur){ return (state.fixed[d.getDay()] || []).slice().sort((a,b)=>a.s-b.s); }
+function task(id){ return day().tasks.find(t => t.id===id); }
+function persist(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {} }
+function mut(fn, msg){
+  undoStack.push(JSON.stringify(state)); if (undoStack.length > 80) undoStack.shift();
+  fn(); persist(); render(); if (msg) toast(msg, true);
+}
+function undo(){
+  if (!undoStack.length){ toast('되돌릴 작업이 없어요'); return; }
+  state = JSON.parse(undoStack.pop()); sel = null; editing = null; persist(); render(); toast('되돌렸어요');
+}
+let tTimer;
+function toast(msg, canUndo){
+  $('#toastMsg').textContent = msg; $('#toastUndo').style.display = canUndo ? '' : 'none';
+  $('#toast').classList.add('show'); clearTimeout(tTimer); tTimer = setTimeout(() => $('#toast').classList.remove('show'), 3200);
+}
+$('#toastUndo').onclick = () => { $('#toast').classList.remove('show'); undo(); };
+
+/* 빈 시간 찾기 (예시 데이터 배치용) */
+function busy(d, dateObj){
+  return [...fixedList(dateObj).map(f=>[f.s,f.e]), ...d.blocks.map(b=>[b.start,b.start+b.dur])];
+}
+function freeSlot(d, dateObj, from, dur){
+  const occ = busy(d, dateObj);
+  for (let m = from; m + dur <= END; m += SNAP){
+    if (!occ.some(([a,b]) => m < b && a < m+dur)) return m;
+  }
+  return null;
+}
+function seedDemo(){
+  const d = day();
+  if (d.demo || d.tasks.some(t => !t.dated)) return;
+  // [이름, Top 순위, 길이(분), 찾기 시작, 이 시각 전에 시작해야 함] — 점심은 점심시간 안에서만 배치
+  const items = [
+    ['점심', 0, 60, 12*60, 13*60+30],
+    ['DIDA 출품 서류 확인', 3, 60, 9*60, END],
+    ['ATTN GYM 전시 작품 캡션 정리', 1, 120, 13*60, END],
+    ['라이노 모델링', 2, 90, 15*60+30, END],
+    ['KDM+ 교통비 지출 정리', 0, 30, 22*60, END],
+    ['iF Student 피그마 파일 정리', 0, 0, 0, 0]
+  ];
+  const order = [2,3,1,0,4,5];
+  const made = {};
+  items.forEach(([text, prio, dur, from, latest], i) => {
+    const t = {id:uid(), text, done:false, prio}; made[i] = t;
+    if (dur){ const st = freeSlot(d, cur, from, dur); if (st!==null && st < latest) d.blocks.push({id:uid(), taskId:t.id, start:st, dur}); }
+  });
+  order.forEach(i => d.tasks.push(made[i]));
+  d.demo = true;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const d = day();
+  $('#date').textContent = `${cur.getFullYear()}. ${cur.getMonth()+1}. ${cur.getDate()} (${WD[cur.getDay()]})`;
+  renderStats(d); renderPrio(d); renderDump(d); renderFixed(); renderTimeline(d);
+  $('#zFit').classList.toggle('on', !state.zoom); $('#zBig').classList.toggle('on', state.zoom);
+}
+
+function minsOf(d, id){ return d.blocks.filter(b=>b.taskId===id).reduce((s,b)=>s+b.dur,0); }
+
+function renderStats(d){
+  const pr = d.tasks.filter(t=>t.prio);
+  const planned = d.blocks.reduce((s,b)=>s+b.dur,0);
+  const fx = fixedList();
+  const fixedM = fx.reduce((s,f)=>s+f.e-f.s,0);
+  // 빈 시간 = 07–01 중 고정 일정·배치한 할 일 어느 쪽에도 안 걸린 분
+  const occ = new Uint8Array(SPAN);
+  [...fx.map(f=>[f.s,f.e]), ...d.blocks.map(b=>[b.start,b.start+b.dur])].forEach(([a,b]) => { for(let m=Math.max(a,START); m<Math.min(b,END); m++) occ[m-START]=1; });
+  const free = occ.reduce((s,v)=>s+(v?0:1),0);
+  $('#stats').innerHTML = [
+    ['Top 3 완료', `${pr.filter(t=>t.done).length} / 3`, '오늘 꼭 끝낼 것 중 끝낸 개수'],
+    ['계획한 시간', fmt(planned)||'0분', '시간표에 배치한 할 일의 합계'],
+    ['고정 일정', fmt(fixedM)||'없음', '26-2 시간표에서 불러온 수업·모임'],
+    ['남은 빈 시간', fmt(free), '07–01 중 아무것도 없는 시간']
+  ].map(([k,v,s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+}
+
+function renderPrio(d){
+  const pr = d.tasks.filter(t=>t.prio).sort((a,b)=>a.prio-b.prio);
+  let h = '';
+  for (let i=0;i<3;i++){
+    const t = pr[i];
+    h += t
+      ? `<li class="filled" data-slot="${i}" data-task="${t.id}" data-from="prio"><span class="n">${i+1}</span><span class="t ${t.done?'done':''}">${esc(t.text)}</span><button class="box ${t.done?'on':''}" data-done="${t.id}" aria-label="완료 표시"></button><button class="x" data-unprio="${t.id}" aria-label="Top 3에서 내리기" title="Top 3에서 내리기">×</button></li>`
+      : `<li data-slot="${i}"><span class="n">${i+1}</span><span class="empty">할 일을 여기로 끌어다 놓기</span><span></span><span></span></li>`;
+  }
+  $('#prio').innerHTML = h;
+}
+
+function renderDump(d){
+  $('#dumpSub').innerHTML = d.demo ? `예시 데이터예요 · <button data-cleardemo style="color:var(--accent);font-weight:600;font-size:11px">비우기</button>` : '떠오르는 할 일 전부';
+  $('#dump').innerHTML = d.tasks.map(t => {
+    const m = minsOf(d, t.id);
+    return `<li data-task="${t.id}" data-from="dump" class="${t.prio?'isprio':''}">
+      <i class="grip" aria-hidden="true"></i>
+      <button class="box ${t.done?'on':''}" data-done="${t.id}" aria-label="완료 표시"></button>
+      <span class="t ${t.done?'done':''}" ${t.prio?`data-p="${t.prio}"`:''}>${esc(t.text)}${m?`<span class="meta">${fmt(m)}</span>`:''}</span>
+      <button class="star ${t.prio?'on':''}" data-star="${t.id}" aria-label="Top 3로 올리기/내리기" title="Top 3로 올리기">${t.prio?'★':'☆'}</button>
+      <button class="x" data-del="${t.id}" aria-label="삭제">×</button></li>`;
+  }).join('') || '<li style="cursor:default;color:var(--muted);grid-template-columns:1fr">아직 적은 할 일이 없어요</li>';
+}
+
+function renderFixed(){
+  const fx = fixedList();
+  $('#fxDay').textContent = `${WD[cur.getDay()]}요일 · ${fx.length}개`;
+  $('#showFx').checked = state.showFixed;
+  $('#fxl').innerHTML = fx.map(f => `<li class="${hlFixed===f.id?'hl':''}"><button data-fxedit="${f.id}"><i class="sw"></i><span><div class="tt">${esc(f.t)}</div><div class="tm">${lab(f.s)}–${lab(f.e)} · ${esc(f.r||'')}</div></span><span class="ed">수정</span></button></li>`).join('')
+    || '<li class="hint" style="padding:4px 8px">이 요일엔 고정 일정이 없어요</li>';
+  if (fxEdit){
+    const f = fxEdit.id ? fx.find(x=>x.id===fxEdit.id) : {t:'',s:9*60,e:10*60,r:''};
+    $('#fxFormWrap').innerHTML = f ? `<form class="fxform" id="fxForm">
+      <input class="full" name="t" placeholder="수업·모임 이름" value="${esc(f.t)}" required>
+      <input type="time" name="s" step="900" value="${lab(f.s)}" aria-label="시작">
+      <input type="time" name="e" step="900" value="${lab(f.e)}" aria-label="끝">
+      <input class="full" name="r" placeholder="장소 (선택)" value="${esc(f.r||'')}">
+      <div class="row">${fxEdit.id?'<button type="button" class="btn ghost" data-fxdel style="color:var(--now)">삭제</button>':''}<button type="button" class="btn ghost" data-fxcancel>취소</button><button class="btn">저장</button></div>
+    </form>` : '';
+  } else $('#fxFormWrap').innerHTML = '';
+}
+
+let ppm = 1;
+function layout(){
+  const sc = $('#scroller');
+  const top = sc.getBoundingClientRect().top + window.scrollY;
+  const H = Math.max(648, window.innerHeight - top - 58); // 30분 블록이 최소 18px은 되도록
+  if (state.zoom){ ppm = 1.15; sc.style.height = H + 'px'; }
+  else { ppm = H / SPAN; sc.style.height = 'auto'; }
+  $('#tl').style.height = (SPAN*ppm) + 'px';
+  $('#tl').parentElement.classList.toggle('zoom', state.zoom);
+}
+const Y = m => (m-START)*ppm;
+
+function lanesOf(blocks){
+  const bs = blocks.slice().sort((a,b)=>a.start-b.start || b.dur-a.dur);
+  const out = {}; let cluster = [], cEnd = -1, cols = [];
+  const flush = () => { const n = cols.length || 1; cluster.forEach(b => out[b.id].n = n); cluster = []; cols = []; };
+  bs.forEach(b => {
+    if (b.start >= cEnd) { flush(); cEnd = -1; }
+    let c = cols.findIndex(end => end <= b.start);
+    if (c < 0){ c = cols.length; cols.push(0); }
+    cols[c] = b.start + b.dur; out[b.id] = {c, n:1}; cluster.push(b);
+    cEnd = Math.max(cEnd, b.start + b.dur);
+  });
+  flush(); return out;
+}
+
+function renderTimeline(d){
+  layout();
+  // gutter
+  let g = '', lines = '';
+  for (let m = START; m <= END; m += 30){
+    if (m%60===0 && m<END) g += `<span style="top:${Y(m)}px">${lab(m)}</span>`;
+    if (m>START && m<END) lines += `<div class="hl-line ${m%60?'half':''}" style="top:${Y(m)}px"></div>`;
+  }
+  $('#gut').innerHTML = g;
+  let h = lines;
+  const fx = fixedList();
+  if (state.showFixed) fx.forEach(f => {
+    const ht = (f.e-f.s)*ppm;
+    h += `<div class="fx ${hlFixed===f.id?'hl':''}" data-fx="${f.id}" style="top:${Y(f.s)+1}px;height:${ht-2}px" title="26-2 시간표에서 불러온 일정 · 왼쪽 '고정 일정'에서 수정">${ht>=22?`<b>${esc(f.t)}</b><small>${lab(f.s)}–${lab(f.e)} · ${esc(f.r||'')}</small><span class="tag">시간표</span>`:`<small>${esc(f.t)}</small>`}</div>`;
+  });
+  // blocks (드래그 중이면 임시 위치 반영)
+  let blocks = d.blocks.map(b => (drag && drag.started && drag.blockId===b.id && !drag.copy && drag.live) ? {...b, ...drag.live} : b);
+  if (drag && drag.started && drag.copy && drag.live){ const o = d.blocks.find(b=>b.id===drag.blockId); blocks.push({...o, ...drag.live, id:'__copy', ghost:true}); }
+  const L = lanesOf(blocks);
+  blocks.forEach(b => {
+    const t = d.tasks.find(x=>x.id===b.taskId); if (!t) return;
+    const {c, n} = L[b.id]; const ht = b.dur*ppm;
+    const warn = fx.some(f => b.start < f.e && f.s < b.start+b.dur);
+    const sm = ht < 40, xs = ht < 22;
+    const cls = ['blk', t.prio?'p':'', t.kind==='class'&&!t.prio?'cls':t.dated&&!t.prio?'ev':'', t.done?'done':'', sel===b.id?'sel':'', warn?'warn':'', sm?'sm':'', xs?'xs':'', b.ghost?'ghosty':''].join(' ');
+    h += `<div class="${cls}" data-b="${b.id}" tabindex="0" style="top:${Y(b.start)+1}px;height:${Math.max(ht-2,10)}px;left:calc(${c}*(100% - 8px)/${n} + 4px);width:calc((100% - 8px)/${n} - 3px)">
+      <i class="rh t" data-rh="t"></i>
+      ${ht>=16?`<button class="box ${t.done?'on':''}" data-done="${t.id}" aria-label="완료 표시"></button>`:''}
+      <span class="bx"><span class="bt">${t.prio?`<i class="badge">${t.prio}</i>`:''}${esc(t.text)}</span>${ht>=16?`<span class="bm">${lab(b.start)}–${lab(b.start+b.dur)} · ${fmt(b.dur)}${warn?` <span class="wtag">· 수업과 겹침</span>`:''}</span>`:''}</span>
+      <i class="rh b" data-rh="b"></i></div>`;
+  });
+  // preview
+  if (drag && drag.started && drag.preview){
+    const p = drag.preview;
+    h += `<div class="pv" style="top:${Y(p.start)}px;height:${p.dur*ppm}px">${lab(p.start)}–${lab(p.start+p.dur)}${p.label?` · ${esc(p.label)}`:''}</div>`;
+  }
+  // inline editor
+  if (editing){
+    const s = editing.start, du = editing.dur;
+    h += `<div class="edit" style="top:${Y(s)}px;min-height:${Math.max(du*ppm,44)}px"><input id="editInput" placeholder="할 일 적고 Enter (Esc 취소)" aria-label="할 일 이름" value="${esc(editing.text||'')}"><small>${lab(s)}–${lab(s+du)}</small></div>`;
+  }
+  // now
+  const now = new Date();
+  if (keyOf(now) === keyOf(cur) || (now.getHours()<1 && keyOf(new Date(now - 864e5))===keyOf(cur))){
+    let nm = now.getHours()*60 + now.getMinutes(); if (now.getHours()<1) nm += 1440;
+    if (nm>=START && nm<END) h += `<div class="nowl" style="top:${Y(nm)}px"><span>지금 ${lab(nm)}</span></div>`;
+  }
+  $('#lanes').innerHTML = h;
+  if (editing){ const i = $('#editInput'); if (i && document.activeElement!==i){ i.focus(); i.select(); } }
+}
+
+function scrollToNow(){
+  if (!state.zoom) return;
+  const now = new Date(); let nm = now.getHours()*60+now.getMinutes(); if (now.getHours()<1) nm+=1440;
+  const target = (nm>=START && nm<END && keyOf(now)===keyOf(cur)) ? nm-60 : 9*60;
+  $('#scroller').scrollTop = Math.max(0, Y(target));
+}
+
+/* ---------- actions ---------- */
+function setPrio(id, slot){
+  const d = day(); const t = d.tasks.find(x=>x.id===id); if (!t) return;
+  const list = d.tasks.filter(x=>x.prio && x.id!==id).sort((a,b)=>a.prio-b.prio);
+  list.splice(Math.min(slot, list.length), 0, t);
+  let bumped = null;
+  d.tasks.forEach(x => x.prio = 0);
+  list.forEach((x,i) => { if (i<3) x.prio = i+1; else bumped = x; });
+  return bumped;
+}
+function addBlock(taskId, start, dur){
+  start = clamp(start, START, END-SNAP); dur = clamp(dur, SNAP, END-start);
+  const b = {id:uid(), taskId, start, dur}; day().blocks.push(b); return b;
+}
+function commitEdit(){
+  if (!editing) return;
+  const i = $('#editInput'); const v = i ? i.value.trim() : '';
+  const e = editing; editing = null;
+  if (!v){ render(); return; }
+  if (e.taskId){
+    mut(() => { const t = task(e.taskId); if (t) t.text = v; }, '이름을 바꿨어요');
+  } else {
+    mut(() => { const t = {id:uid(), text:v, done:false, prio:0}; day().tasks.push(t); const b = addBlock(t.id, e.start, e.dur); sel = b.id; }, `'${v}' ${lab(e.start)}–${lab(e.start+e.dur)}에 넣었어요`);
+  }
+}
+
+/* ---------- pointer: 하나의 드래그 컨트롤러로 모든 조작 처리 ---------- */
+function minAt(y){ const r = $('#lanes').getBoundingClientRect(); return START + (y - r.top)/ppm; }
+function overLanes(x,y){ const r = $('#lanes').getBoundingClientRect(); return x>=r.left && x<=r.right && y>=r.top && y<=r.bottom; }
+
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  const t = e.target;
+  if (t.closest('input,form,#toast')) return;
+  if (editing && !t.closest('.edit')) commitEdit();
+  const rh = t.closest('[data-rh]'), blk = t.closest('.blk'), tk = t.closest('[data-task]'), fx = t.closest('.fx');
+  const isBtn = t.closest('button');
+  if (rh && blk){
+    const b = day().blocks.find(x=>x.id===blk.dataset.b);
+    drag = {kind:'resize', edge:rh.dataset.rh, blockId:b.id, orig:{...b}};
+  } else if (blk && !isBtn){
+    const b = day().blocks.find(x=>x.id===blk.dataset.b);
+    drag = {kind:'move', blockId:b.id, orig:{...b}, grab: minAt(e.clientY) - b.start, copy:e.altKey};
+  } else if (tk && !isBtn){
+    drag = {kind:'task', id:tk.dataset.task, from:tk.dataset.from};
+  } else if (fx){
+    drag = {kind:'fx', id:fx.dataset.fx};
+  } else if (t.closest('#lanes') && !isBtn){
+    if (state.zoom && e.pointerType==='touch') return;
+    drag = {kind:'create', a: snapDown(minAt(e.clientY))};
+  } else return;
+  drag.x0 = e.clientX; drag.y0 = e.clientY; drag.started = false;
+  if (drag.kind!=='fx') e.preventDefault();
+});
+
+document.addEventListener('pointermove', e => {
+  if (overLanes(e.clientX, e.clientY)) hoverMin = minAt(e.clientY); else hoverMin = null;
+  if (!drag) return;
+  if (!drag.started){
+    if (Math.hypot(e.clientX-drag.x0, e.clientY-drag.y0) < 5) return;
+    if (drag.kind==='fx') { drag = null; return; }
+    drag.started = true; document.body.classList.add('dragging');
+    if (drag.kind==='task'){ const g = $('#ghost'); g.textContent = task(drag.id)?.text || ''; g.style.display = 'block'; }
+  }
+  const d = day();
+  if (drag.kind==='task'){
+    const g = $('#ghost'); g.style.transform = `translate(${e.clientX+12}px,${e.clientY+10}px)`;
+    document.querySelectorAll('.over').forEach(el=>el.classList.remove('over'));
+    drag.target = null; drag.preview = null;
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const slot = under && under.closest('#prio [data-slot]');
+    if (overLanes(e.clientX, e.clientY)){
+      const s = clamp(snapDown(minAt(e.clientY)), START, END-60);
+      drag.target = {lanes:true, start:s}; drag.preview = {start:s, dur:60, label:'여기에 1시간 배치'};
+    } else if (slot){
+      slot.classList.add('over'); drag.target = {slot:+slot.dataset.slot};
+    } else if (drag.from==='prio' && under && under.closest('#dump')){
+      $('#dump').classList.add('over'); drag.target = {dump:true};
+    }
+    renderTimeline(d);
+  } else if (drag.kind==='move'){
+    drag.copy = drag.copy || e.altKey;
+    const s = clamp(snap(minAt(e.clientY) - drag.grab), START, END-drag.orig.dur);
+    drag.live = {start:s, dur:drag.orig.dur};
+    renderTimeline(d);
+  } else if (drag.kind==='resize'){
+    const o = drag.orig, end = o.start+o.dur, m = snap(minAt(e.clientY));
+    drag.live = drag.edge==='b'
+      ? {start:o.start, dur: clamp(m, o.start+SNAP, END) - o.start}
+      : (s => ({start:s, dur:end-s}))(clamp(m, START, end-SNAP));
+    renderTimeline(d);
+  } else if (drag.kind==='create'){
+    const m = snap(minAt(e.clientY));
+    const a = Math.min(drag.a, m), b = Math.max(drag.a + SNAP, m);
+    drag.preview = {start:clamp(a,START,END-SNAP), dur:clamp(b,START+SNAP,END)-clamp(a,START,END-SNAP), label:'놓으면 이름 입력'};
+    renderTimeline(d);
+  }
+});
+
+document.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const dg = drag; drag = null;
+  document.body.classList.remove('dragging'); $('#ghost').style.display = 'none';
+  document.querySelectorAll('.over').forEach(el=>el.classList.remove('over'));
+  if (!dg.started){
+    if (dg.kind==='move' || dg.kind==='resize'){ sel = dg.blockId; render(); }
+    else if (dg.kind==='create'){ sel = null; editing = {start:clamp(dg.a,START,END-30), dur:30}; render(); }
+    else if (dg.kind==='fx'){ hlFixed = dg.id; render(); toast('26-2 시간표에서 불러온 일정이에요 · 왼쪽 ‘고정 일정’에서 고칠 수 있어요'); $('#fxCard').scrollIntoView({behavior:'smooth', block:'nearest'}); setTimeout(()=>{ hlFixed=null; render(); }, 2400); }
+    return;
+  }
+  const d = day();
+  if (dg.kind==='task'){
+    const t = task(dg.id); if (!t || !dg.target){ render(); return; }
+    if (dg.target.lanes){
+      const s = dg.target.start;
+      mut(() => { const b = addBlock(t.id, s, 60); sel = b.id; }, `'${t.text}' ${lab(s)}–${lab(s+60)}에 배치했어요 · 아래 끝을 끌어 길이 조절`);
+    } else if (dg.target.slot !== undefined){
+      let bumped;
+      mut(() => { bumped = setPrio(t.id, dg.target.slot); }, null);
+      toast(bumped ? `Top ${dg.target.slot+1}에 올렸어요 · '${bumped.text}'은(는) 밀려서 내려갔어요` : `Top ${dg.target.slot+1}에 올렸어요`, true);
+    } else if (dg.target.dump){
+      mut(() => { const d2 = day(); const x = d2.tasks.find(y=>y.id===t.id); const old = x.prio; x.prio = 0; d2.tasks.forEach(y => { if (y.prio > old) y.prio--; }); }, 'Top 3에서 내렸어요');
+    }
+  } else if (dg.kind==='move' && dg.live){
+    if (dg.copy){
+      mut(() => { const b = addBlock(dg.orig.taskId, dg.live.start, dg.orig.dur); sel = b.id; }, `복제했어요 · ${lab(dg.live.start)}`);
+    } else if (dg.live.start !== dg.orig.start){
+      mut(() => { const b = d.blocks.find(x=>x.id===dg.blockId); b.start = dg.live.start; sel = b.id; }, `${lab(dg.live.start)}–${lab(dg.live.start+dg.orig.dur)}로 옮겼어요`);
+    } else render();
+  } else if (dg.kind==='resize' && dg.live){
+    mut(() => { const b = day().blocks.find(x=>x.id===dg.blockId); Object.assign(b, dg.live); sel = b.id; }, `길이를 ${fmt(dg.live.dur)}으로 조절했어요`);
+  } else if (dg.kind==='create' && dg.preview){
+    editing = {start:dg.preview.start, dur:dg.preview.dur}; sel = null; render();
+  } else render();
+});
+
+document.addEventListener('dblclick', e => {
+  const blk = e.target.closest('.blk'); if (!blk) return;
+  const b = day().blocks.find(x=>x.id===blk.dataset.b); const t = task(b.taskId);
+  editing = {start:b.start, dur:b.dur, taskId:t.id, text:t.text}; render();
+});
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const d = day();
+  if (t.dataset.done){ const x = task(t.dataset.done); mut(() => { const y = task(x.id); y.done = !y.done; }, x.done ? '완료를 풀었어요' : `'${x.text}' 완료!`); return; }
+  if (t.dataset.star){
+    const x = task(t.dataset.star);
+    if (x.prio){ mut(() => { const y=task(x.id), old=y.prio; y.prio=0; day().tasks.forEach(z=>{ if(z.prio>old) z.prio--; }); }, 'Top 3에서 내렸어요'); }
+    else { const n = d.tasks.filter(z=>z.prio).length; if (n>=3){ toast('Top 3가 꽉 찼어요 · 원하는 칸으로 끌어다 놓으면 바꿔 넣을 수 있어요'); return; } mut(() => { task(x.id).prio = n+1; }, `Top ${n+1}에 올렸어요`); }
+    return;
+  }
+  if (t.dataset.unprio){ const id=t.dataset.unprio; mut(() => { const y=task(id), old=y.prio; y.prio=0; day().tasks.forEach(z=>{ if(z.prio>old) z.prio--; }); }, 'Top 3에서 내렸어요'); return; }
+  if (t.dataset.del){ const id=t.dataset.del, x=task(id); mut(() => { const d2=day(), old=x.prio; d2.tasks=d2.tasks.filter(z=>z.id!==id); if(old) d2.tasks.forEach(z=>{ if(z.prio>old) z.prio--; }); d2.blocks=d2.blocks.filter(b=>b.taskId!==id); }, `'${x.text}' 삭제했어요`); return; }
+  if (t.hasAttribute('data-cleardemo')){ mut(() => { const d0 = day(); const keep = d0.tasks.filter(x=>x.dated); const ids = new Set(keep.map(x=>x.id)); state.days[keyOf(cur)] = {tasks:keep, blocks:d0.blocks.filter(b=>ids.has(b.taskId))}; }, '예시 데이터를 비웠어요'); return; }
+  if (t.dataset.fxedit){ fxEdit = {id:t.dataset.fxedit}; render(); return; }
+  if (t.hasAttribute('data-fxcancel')){ fxEdit = null; render(); return; }
+  if (t.hasAttribute('data-fxdel')){ const id = fxEdit.id; fxEdit = null; mut(() => { const wd = cur.getDay(); state.fixed[wd] = (state.fixed[wd]||[]).filter(f=>f.id!==id); }, `매주 ${WD[cur.getDay()]}요일 고정 일정을 지웠어요`); return; }
+  if (t.id==='fxAdd'){ fxEdit = {}; render(); return; }
+  if (t.id==='prev'||t.id==='next'){ cur.setDate(cur.getDate()+(t.id==='prev'?-1:1)); sel=null; editing=null; fxEdit=null; render(); return; }
+  if (t.id==='today'){ cur = new Date(); cur.setHours(12,0,0,0); sel=null; editing=null; fxEdit=null; render(); scrollToNow(); return; }
+  if (t.id==='zFit'){ state.zoom=false; persist(); render(); return; }
+  if (t.id==='zBig'){ state.zoom=true; persist(); render(); scrollToNow(); return; }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id==='addForm'){
+    e.preventDefault(); const inp = $('#addInput'), v = inp.value.trim(); if (!v) return;
+    mut(() => { const d = day(); d.tasks.push({id:uid(), text:v, done:false, prio:0}); }, `'${v}' 추가 · 시간표나 Top 3로 끌어다 놓으세요`);
+    inp.value = ''; $('#addInput').focus();
+  }
+  if (e.target.id==='fxForm'){
+    e.preventDefault(); const f = new FormData(e.target);
+    const s = toMin(f.get('s')), en = toMin(f.get('e')) || 24*60, tt = f.get('t').trim(), r = f.get('r').trim();
+    const e2 = en <= s ? en + 1440 : en;
+    if (!tt || e2 - s < SNAP){ toast('이름과 시간을 확인해 주세요'); return; }
+    const id = fxEdit.id; fxEdit = null;
+    mut(() => {
+      const wd = cur.getDay(); state.fixed[wd] = state.fixed[wd] || [];
+      if (id){ Object.assign(state.fixed[wd].find(x=>x.id===id), {t:tt, s, e:e2, r}); }
+      else state.fixed[wd].push({id:uid(), t:tt, s, e:e2, r});
+    }, `매주 ${WD[cur.getDay()]}요일에 반영했어요`);
+  }
+});
+$('#showFx').addEventListener('change', e => { mut(() => { state.showFixed = e.target.checked; }, e.target.checked ? '시간표를 겹쳐 보여요' : '시간표를 숨겼어요 (겹침 표시는 유지)'); });
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', e => {
+  if (e.target.id==='editInput'){
+    if (e.key==='Enter'){ e.preventDefault(); commitEdit(); }
+    if (e.key==='Escape'){ editing = null; render(); }
+    return;
+  }
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  const mod = e.ctrlKey || e.metaKey, d = day();
+  const b = sel && d.blocks.find(x=>x.id===sel);
+  if (mod && e.key.toLowerCase()==='z'){ e.preventDefault(); undo(); return; }
+  if (e.key==='Escape'){ sel = null; render(); return; }
+  if (mod && e.key.toLowerCase()==='c' && b){ clip = {taskId:b.taskId, dur:b.dur}; toast('복사했어요 · 넣을 시간에 마우스를 올리고 Ctrl+V'); return; }
+  if (mod && e.key.toLowerCase()==='v' && clip){
+    e.preventDefault();
+    if (!d.tasks.some(t=>t.id===clip.taskId)){ toast('복사한 할 일이 이 날짜에 없어요'); return; }
+    const s = hoverMin!=null ? snapDown(hoverMin) : b ? b.start+b.dur : (freeSlot(d, cur, 9*60, clip.dur) ?? 9*60);
+    mut(() => { const nb = addBlock(clip.taskId, s, clip.dur); sel = nb.id; }, `붙여넣었어요 · ${lab(clamp(s,START,END-SNAP))}`);
+    return;
+  }
+  if (!b) return;
+  if (mod && e.key.toLowerCase()==='d'){ e.preventDefault(); mut(() => { const nb = addBlock(b.taskId, b.start+b.dur, b.dur); sel = nb.id; }, '바로 뒤에 복제했어요'); return; }
+  if (e.key==='Delete' || e.key==='Backspace'){ e.preventDefault(); mut(() => { const d2=day(); d2.blocks = d2.blocks.filter(x=>x.id!==b.id); sel=null; }, '시간 블록을 지웠어요 (할 일은 남아 있어요)'); return; }
+  if (e.key==='ArrowUp' || e.key==='ArrowDown'){
+    e.preventDefault(); const k = e.key==='ArrowUp' ? -SNAP : SNAP;
+    mut(() => { const x = day().blocks.find(y=>y.id===b.id);
+      if (e.shiftKey) x.dur = clamp(x.dur + k, SNAP, END - x.start); else x.start = clamp(x.start + k, START, END - x.dur); }, null);
+    return;
+  }
+  if (e.key==='Enter'){ const t = task(b.taskId); editing = {start:b.start, dur:b.dur, taskId:t.id, text:t.text}; render(); }
+});
+document.addEventListener('focusout', e => { if (e.target.id==='editInput') setTimeout(() => { if (editing && document.activeElement?.id!=='editInput') commitEdit(); }, 0); });
+
+window.addEventListener('resize', () => renderTimeline(day()));
+setInterval(() => { if (!drag && !editing) renderTimeline(day()); }, 60000);
+
+/* 날짜가 정해진 약속 — 처음 한 번만 넣고, 예시 일정은 이걸 피해서 배치 */
+if (!state.datedSeeded){
+  const d27 = day('2026-11-27');
+  [['비주얼 디렉팅 특강', 18*60, 60, 'class'], ['정경일 교수님과 저녁 식사', 19*60+30, 120, 'event']].forEach(([text, start, dur, kind]) => {
+    const t = {id:uid(), text, done:false, prio:0, dated:true, kind};
+    d27.tasks.push(t); d27.blocks.push({id:uid(), taskId:t.id, start, dur});
+  });
+  state.datedSeeded = true;
+}
+seedDemo();
+persist();
+render(); scrollToNow();
+</script>
+</body>
+</html>
